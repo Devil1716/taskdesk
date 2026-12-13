@@ -83,6 +83,9 @@ struct OnboardingGate: ViewModifier {
 struct OnboardingView: View {
     @EnvironmentObject var store: Store
     let close: () -> Void
+    /// Settings › Updates and system › Help › Welcome tour: shows how Taskdesk works again, without touching the server's tour
+    /// (it asks nothing, finishes nothing and starts no setup session).
+    let replay: Bool
     static let screens = ["hello", "use", "model", "github", "intro"]
 
     @State private var tour: TourState?
@@ -99,14 +102,21 @@ struct OnboardingView: View {
     @State private var installUrl: String?
     @State private var copied = false
 
+    init(replay: Bool = false, close: @escaping () -> Void) {
+        self.replay = replay
+        self.close = close
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if let tour, let current = tour.current {
                         let n = (tour.steps.firstIndex { $0.id == current } ?? 0) + 1
-                        Text(tr("Step {n} of {total}", ["n": n, "total": tour.steps.count]))
-                            .font(.footnote.weight(.semibold)).foregroundStyle(Palette.inkMuted)
+                        if !replay {
+                            Text(tr("Step {n} of {total}", ["n": n, "total": tour.steps.count]))
+                                .font(.footnote.weight(.semibold)).foregroundStyle(Palette.inkMuted)
+                        }
                         screen(current)
                     } else {
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 40)
@@ -118,7 +128,9 @@ struct OnboardingView: View {
             .background(Palette.bg)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if let current = tour?.current {
+                if replay {
+                    ToolbarItem(placement: .topBarTrailing) { Button(tr("Close")) { close() } }
+                } else if let current = tour?.current {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(tr("Skip")) { Task { await skip(current) } }.disabled(busy)
                     }
@@ -221,7 +233,11 @@ struct OnboardingView: View {
             card("checklist", tr("Tasks"), tr("Each task is an agent that works until it is done or needs you."))
             card("bell.badge", tr("Cards and Needs you"), tr("When an agent needs you, a card lands in Needs you. Answer it right there."))
             card("iphone", tr("This phone"), tr("Approvals, sign-ins and a push when a task needs you."))
-            primary(tr("Start setup")) { await finish(then: "agent") }
+            if replay {
+                primary(tr("Close")) { close() }
+            } else {
+                primary(tr("Start setup")) { await finish(then: "agent") }
+            }
         }
     }
 
@@ -271,6 +287,10 @@ struct OnboardingView: View {
     /// Registers the phone's screens, then shows the step the server names.
     private func begin() async {
         guard tour == nil else { return }
+        if replay {
+            tour = TourState(steps: [TourState.Step(id: "intro", state: "open")], current: "intro", finished: false, task: nil, note: nil)
+            return
+        }
         await post(["action": "steps", "steps": Self.screens])
         if let t = tour, t.finished || t.current == nil { close() }
     }
