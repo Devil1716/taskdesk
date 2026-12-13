@@ -299,6 +299,9 @@ shot() { # name, wait seconds, launch args…
   sleep "$wait"
   xcrun simctl io "$DEV" screenshot ${SHOTS_DISPLAY:+--display="$SHOTS_DISPLAY" --mask=black} "$OUT/$name.png"
 }
+# One launch before the first shot: the first launches on a fresh server and simulator come up without the person
+# (Settings' profile card says "Add your name") or with an empty screen.
+shot _warmup 15; rm -f "$OUT/_warmup.png"
 # SHOTS_ONLY=serve: set up the demo server and the app, write $OUT/shot.sh (shot <name> <wait> <args…>) and keep the
 # server running, so shots can be taken by hand between pose changes (the Duo's Closed/Open in the simulator's
 # Device Hub). SHOTS_DISPLAY picks the screen (the Duo: primary = outer, primary-1 = inner).
