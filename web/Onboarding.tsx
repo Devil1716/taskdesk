@@ -30,7 +30,7 @@ import { ConnectGithub } from './TourGithub.tsx';
 import { Practice } from './Practice.tsx';
 import { nameGuess } from './tourname.ts';
 import { t, useT, useTN } from './i18n.ts';
-import { SetupFrame, WizardScreen, footKey, type Foot } from './SetupShell.tsx';
+import { FootBar, SetupFrame, WizardScreen, footKey, type Foot } from './SetupShell.tsx';
 import { ServerWizard } from './ServerWizard.tsx';
 import { setupApp } from './setupapp.ts';
 import { isServerMode } from './mode.ts';
@@ -409,6 +409,7 @@ export function Onboarding({
     else foot = { back: backFn, skip: { onClick: skip } };
   } else if (at === 'computer') foot = { back: backFn, primary: { label: (cu ?? true) ? tr('Yes, continue') : tr('Continue'), onClick: () => pickComputer(cu ?? true) } };
   else if (at === 'access') foot = { back: backFn, skip: { onClick: skip, tip: tr('Skip: not now. Turn it on later in Settings › Your computer (S)') }, primary: { label: tr('Continue'), onClick: next } };
+  else if (at === 'intro') foot = { back: backFn };
 
   // Every key belongs to the tour while it is open: nothing reaches the app behind it. The server screens have their
   // own handler (web/ServerWizard.tsx); here only Esc (Finish later) for them.
@@ -591,7 +592,7 @@ export function Onboarding({
         </WizardScreen>
       )}
 
-      {at === 'intro' && <Ready first={first} ready={!firstRun || ready} launching={launching} onStart={launch} onLater={() => finish('none')} />}
+      {at === 'intro' && <Ready first={first} ready={!firstRun || ready} launching={launching} onStart={launch} onLater={() => finish('none')} onBack={backFn} />}
     </SetupFrame>
   );
 }
@@ -635,7 +636,7 @@ function Check({ label, detail }: { label: string; detail: string }) {
 }
 
 /** The launch screen: the agent says hello, the topics of the setup chat pop in, and ↵ starts that chat. */
-function Ready({ first, ready, launching, onStart, onLater }: { first: string; ready: boolean; launching: boolean; onStart: () => void; onLater: () => void }) {
+function Ready({ first, ready, launching, onStart, onLater, onBack }: { first: string; ready: boolean; launching: boolean; onStart: () => void; onLater: () => void; onBack?: () => void }) {
   const tr = useT();
   const tn = useTN();
   // The agent "types" for a moment, then its line shows.
@@ -692,6 +693,7 @@ function Ready({ first, ready, launching, onStart, onLater }: { first: string; r
           )}
         </div>
         <p className="tour-note">{tn('{help} lists all keys, {palette} finds every command, also this tour again.', { help: <Kbd>?</Kbd>, palette: <Kbd>⌘K</Kbd> })}</p>
+        {onBack && <FootBar back={onBack} />}
       </section>
     </div>
   );
