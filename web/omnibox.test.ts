@@ -56,7 +56,8 @@ test('the address that starts with the input completes inline; titles never do',
 });
 
 test('an address opens, words search', () => {
-  for (const u of ['example.com', 'https://x.y', 'localhost:5173', 'a.b.c/d?e', '10.0.0.1:80', '[::1]:5173', '[::1]/a']) assert.ok(looksLikeUrl(u), u);
+  for (const u of ['example.com', 'https://x.y', 'localhost:5173', 'localhost:3000?tab=1', 'localhost:5173#/x', 'a.b.c/d?e', '10.0.0.1:80', '[::1]:5173', '[::1]:5173?x=1', '[::1]/a']) assert.ok(looksLikeUrl(u), u);
+  assert.equal(addressOrSearch('localhost:3000?tab=1'), 'http://localhost:3000?tab=1');
   for (const w of ['hello world', 'taskdesk', 'what is 1.5']) assert.ok(!looksLikeUrl(w), w);
 });
 
