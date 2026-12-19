@@ -32,4 +32,5 @@ test("inline code keeps its signs, only its backticks go", () => {
 test("plainLine: a folded card's question without its marks, on one line", () => {
   assert.equal(plainLine("Ship **it** now?"), "Ship it now?");
   assert.equal(plainLine("## Rename `user_id`?\n\n> in #4512"), "Rename user_id? in #4512");
+  assert.equal(plainLine("Merge [the PR](https://example.com/pull/1) now?"), "Merge the PR now?");
 });
