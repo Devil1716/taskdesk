@@ -133,6 +133,21 @@ test('startCodexLogin + submitCodexCallback forwards strictly to Codex loopback 
   }
 });
 
+test('early Codex exit: the failure line cut at 240 never ends in half an emoji', async () => {
+  _resetCodexLogins();
+  const fake = fakeAppServer();
+  const vPromise = startCodexLogin({ provider, person: 'alice', deps: { spawnAppServer: () => fake.proc } });
+  await new Promise<void>((r) => queueMicrotask(r));
+  fake.proc.stderr.write(`${'e'.repeat(239)}😀tail\n`);
+  fake.proc.emit('close', 1);
+  const v = await vPromise;
+  const login = getCodexLogin(v.id, 'codex', 'alice');
+  assert.equal(login.state, 'failed');
+  assert.equal(login.message, 'e'.repeat(239));
+  assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(login.message));
+  _resetCodexLogins();
+});
+
 test('failed completion and cancellation stop Codex cleanly', async () => {
   _resetCodexLogins();
   const f1 = fakeAppServer({ state: 'st-fail' });
