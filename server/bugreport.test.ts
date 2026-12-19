@@ -291,6 +291,13 @@ test('buildReport: the text and summary cut at their limits never end in half an
   assert.equal(r.summary, 's'.repeat(499));
 });
 
+test('buildReport: client error lines cut at 2000 never end in half an emoji', () => {
+  const r = br.buildReport({ person: null, text: 'x', clientErrors: [`${'a'.repeat(1999)}😀tail`], include: { system: false, errors: true, steps: false, screenshot: false } });
+  const err = r.errors?.client?.[0] ?? '';
+  assert.equal(err, 'a'.repeat(1999));
+  assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(err));
+});
+
 test('issueOf: the report as a GitHub issue, and the prefilled new-issue address stays short', () => {
   const r = { kind: 'bug', text: 'The card did not close.\nSecond line.', summary: 'TypeError: x', app: { version: '0.5.0', commit: 'abc', mode: 'server' }, system: { os: 'linux', release: '6.8', arch: 'x64', node: 'v22' }, client: { platform: 'web' }, task: { steps: ['10:00 message', '10:01 tool Bash'], error: 'boom' }, errors: { service: ['line 1'] } };
   const i = br.issueOf(r);
