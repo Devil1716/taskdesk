@@ -181,8 +181,13 @@ export function snippetOf(t: Pick<InboxThread, "messages">, words: string[], wid
     const found = Math.min(...words.map((w) => map.text.indexOf(w)).filter((i) => i >= 0));
     const at = map.from[found];
     if (at === undefined) continue;
-    const start = at > 40 ? text.lastIndexOf(" ", at - 30) + 1 || at - 30 : 0;
-    return (start > 0 ? "…" : "") + text.slice(start, start + width);
+    let start = at > 40 ? text.lastIndexOf(" ", at - 30) + 1 || at - 30 : 0;
+    let sn = (start > 0 ? "…" : "") + text.slice(start, start + width);
+    if (!words.some((w) => foldMap(sn).text.includes(w))) {
+      start = Math.max(0, at - 30);
+      sn = (start > 0 ? "…" : "") + text.slice(start, start + width);
+    }
+    return sn;
   }
   return null;
 }

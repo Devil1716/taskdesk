@@ -144,6 +144,9 @@ test("highlight and snippetOf: the found words marked, accents too", () => {
   assert.match(sn, /^…/);
   assert.match(sn, /the contract is ready$/);
   assert.equal(snippetOf(t, ["nothing"]), null);
+  const longUrl = th("url", { messages: [{ id: "1", from: "J", at: 1, text: `Hi there, see ${"x".repeat(170)} and the invoice is attached` }] });
+  const inv = snippetOf(longUrl, ["invoice"])!;
+  assert.match(inv, /invoice is attached/);
 });
 
 test("gmailQuery and slackQuery: what the channels' own search gets", () => {
